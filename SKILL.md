@@ -315,7 +315,8 @@ This file is how the skill finds the vault when invoked from a project directory
 8. Check for `CLAUDE.md` in the project folder — create it if missing (same format as init bridge)
 9. **Lessons learned** — propose candidates, then write confirmed ones (see **Lessons Learned** below)
 10. **Cross-project patterns** — after lessons are confirmed, scan all other `projects/*/<n>.md`
-    files for matching `stack:` entries. If ≥ 2 other projects share the same stack component
+    files for matching stack components in their `**Stack:**` line (fall back to a `stack:`
+    frontmatter field if a note has one). If ≥ 2 other projects share the same stack component
     involved in a confirmed lesson, propose: *"This lesson may apply to [ProjectX, ProjectY]
     (same stack component). Add a cross-reference to `patterns/stack.md`? (yes/skip)"*
     Present the proposal before writing anything. Wait for confirmation.
@@ -422,7 +423,8 @@ prompt needed. Report both actions in a single summary response. When running as
 5. Update `system.md` last-updated date
 6. **Lessons learned** — propose candidates, then write confirmed ones (see **Lessons Learned** below)
 7. **Cross-project patterns** — after lessons are confirmed, scan all other `projects/*/<n>.md`
-   files for matching `stack:` entries. If ≥ 2 other projects share the same stack component
+   files for matching stack components in their `**Stack:**` line (fall back to a `stack:`
+    frontmatter field if a note has one). If ≥ 2 other projects share the same stack component
    involved in a confirmed lesson, propose: *"This lesson may apply to [ProjectX, ProjectY]
    (same stack component). Add a cross-reference to `patterns/stack.md`? (yes/skip)"*
    Present the proposal before writing anything. Wait for confirmation.
@@ -543,13 +545,17 @@ or automatically suggested when `log.md` entry count reaches a multiple of `lint
 1. **Broken wikilinks** — scan all vault `.md` files for `[[...]]` patterns; verify each
    target path resolves to an existing file. List broken links with their source file.
 2. **Orphan pages** — find `.md` files in `projects/` and `patterns/` with no inbound
-   wikilinks from any other vault file. These are candidates for archiving or reconnecting.
+   links from any other vault file. These are candidates for archiving or reconnecting.
+   Count both wikilinks (`[[target]]`, `[[target|alias]]`, `[[target\|alias]]` inside tables)
+   and Markdown links (`[text](path.md)`, `[text](<path with spaces.md>)`, resolved relative
+   to the linking file). Filenames may contain `[ ]` (e.g. podcast transcripts), so don't
+   rely on a `[^\]]` wikilink regex for those — match Markdown links separately.
 3. **Stale notes** — run the stale check (file mtime comparison) for ALL tracked projects
    at once, not just the current one. List every project overdue for sync.
 4. **Missing CLAUDE.md bridges** — list project folders in `project_sources` that exist on
    disk but have no `CLAUDE.md` file.
-5. **Spec contradictions** — for each project, compare the `stack:` field in `<n>.md`
-   against the tech stack mentioned in `<n>-spec.md`. Flag mismatches.
+5. **Spec contradictions** — for each project, compare the `**Stack:**` line in `<n>.md`
+   (or a `stack:` frontmatter field, if present) against the tech stack mentioned in `<n>-spec.md`. Flag mismatches.
 6. **Duplicate raw sources** — scan all `.md` files in `raw/` for `source:` frontmatter
    fields. Group by URL. If two or more files share the same `source:` URL, flag them as
    duplicates. Also flag files where `duplicate_of:` is set (these are confirmed duplicates

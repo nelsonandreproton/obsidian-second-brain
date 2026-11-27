@@ -67,9 +67,9 @@ Each project folder uses the project name for all its files (`MyProject.md`, `My
 
 This is a skill for [Claude Code](https://claude.ai/claude-code). To install it:
 
-1. Copy the contents of this repo into your Claude Code skills folder:
-   - **macOS/Linux:** `~/.claude/skills/obsidian-second-brain/`
-   - **Windows:** `%APPDATA%\Claude\skills\obsidian-second-brain\`
+1. Clone this repo and run the update script. It copies `SKILL.md`, the templates and the references into your Claude Code skills folder; re-run it after every `git pull`:
+   - **Windows:** `.\update-skill.ps1` → `%USERPROFILE%\.claude\skills\obsidian-second-brain\`
+   - **macOS/Linux:** `./update-skill.sh` → `~/.claude/skills/obsidian-second-brain/`
 
 2. Open Claude Code and say:
 
