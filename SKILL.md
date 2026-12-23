@@ -484,7 +484,7 @@ prompt needed. Report both actions in a single summary response. When running as
 
 **Steps:**
 1. Read `logs/skill_runs.csv` — filter `success=false`
-2. Group by `command` + `error_notes` — find recurring patterns
+2. Group by `command` + the step named in `error_notes` (text before the first `:`) — find recurring patterns
 3. Cross-reference with `amendments/` — skip issues already addressed
 4. Read the affected section of the current `SKILL.md`
 5. Write amendment proposal to `amendments/SKILL_v{N}_patch.md` (format below)
@@ -954,6 +954,15 @@ timestamp,project,command,success,error_notes
 
 Use `_skill` as project name for meta-actions (inspect, setup, init, lint).
 Create header row if file doesn't exist. Never overwrite existing rows.
+
+What counts as a failure (`success=false`): a step of the command could not be done as written
+(missing file or field, check "not checkable", tool/command error, a step skipped, or a
+workaround not described in SKILL.md). Log one row per failed step, with `error_notes` naming
+the step and the cause, e.g. `"lint step 5: no stack field in project notes"`. A command can
+log both a `true` row and `false` rows.
+`error_notes` is for errors only: leave it empty (`""`) on success. Summaries of what was done
+belong in `logs/log.md`, not in the CSV.
+Use the real current time for `timestamp`, not a rounded or invented one.
 
 > **CSV safety:** Always wrap `error_notes` in double quotes. Escape any internal `"` as `""`. Example: `"README.md not found"`, `"token ""expired"" from API"`. This prevents CSV injection when the file is opened in spreadsheet applications.
 
