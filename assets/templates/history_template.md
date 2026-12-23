@@ -12,6 +12,8 @@ Chronological log of Claude Code sessions on this project.
 - {{change_1}}
 - {{change_2}}
 
+**Verified:** {{tests_run_or_app_checked_or_not_verified}}
+
 **Decisions made:**
 - {{decision_1}}
 

@@ -9,7 +9,8 @@ description: >
   Also triggers automatically when a CLAUDE.md file references an Obsidian vault path.
   ALSO triggers on first-time phrases like "setup second brain", "configure vault",
   "where is my obsidian", or any mention of setting up project memory for the first time.
-  Commands: setup, init, sync, context, log, inspect.
+  Also use for "lint vault", "ingest this article", "weekly review" and "search my notes for X".
+  Commands: setup, init, sync, context, log, inspect, lint, ingest, weekly, search.
 ---
 
 # Obsidian Second Brain
@@ -323,8 +324,8 @@ This file is how the skill finds the vault when invoked from a project directory
 11. Update `history/{ISO date}.md` — append project section (see **Daily History** below)
 12. Append `[INGEST]` entry to `logs/log.md` (see **Logging** below; create file with `# Activity Log` header if not yet present)
 13. Log to CSV
-14. **Update project overview** — create or update `overview.html` in the project's source
-    directory (see **overview.html** below). Then check `C:\dev\index.html`: if the project
+14. **Project overview** — create `overview.html` in the project's source directory if it's
+    missing; update it only after a significant change (see **overview.html** below). Then check `C:\dev\index.html`: if the project
     card is absent or its one-line description is materially wrong, update it (see
     **index.html** below).
 15. **Lint nudge** — count `[INGEST]` + `[SESSION]` entries in `log.md`; if the count is a
@@ -418,7 +419,10 @@ prompt needed. Report both actions in a single summary response. When running as
 2. **Check for existing session file** (`~/.claude/session-data/YYYY-MM-DD-*-session.tmp`):
    if one exists, read it before writing — the ECC system may have pre-created it and the
    Write tool requires a prior read. Enrich the existing file rather than creating a new one.
-3. Append entry to `projects/<n>/<n>-history.md`
+3. Append entry to `projects/<n>/<n>-history.md`. Always include one line saying how the
+   work was checked: `- **Verified:** {tests run and result / app checked, what was seen /
+   not verified, why}`. Write only checks that really ran in this session; if there were
+   none, write "not verified", so the next session knows what it can't rely on.
 4. If new pattern emerged, offer to add to `patterns/`
 5. Update `system.md` last-updated date
 6. **Lessons learned** — propose candidates, then write confirmed ones (see **Lessons Learned** below)
@@ -469,8 +473,8 @@ prompt needed. Report both actions in a single summary response. When running as
 10. Update `history/{ISO date}.md` — append project section (see **Daily History** below)
 11. Append `[SESSION]` entry to `logs/log.md` (see **Logging** below; create file with `# Activity Log` header if not yet present)
 12. Log to CSV
-13. **Update project overview** — create or update `overview.html` in the project's source
-    directory (see **overview.html** below). Then check `C:\dev\index.html`: if the project
+13. **Project overview** — create `overview.html` in the project's source directory if it's
+    missing; update it only after a significant change (see **overview.html** below). Then check `C:\dev\index.html`: if the project
     card is absent or its one-line description is materially wrong, update it (see
     **index.html** below).
 14. **Lint nudge** — same check as in `sync` step 15.
@@ -796,10 +800,15 @@ or "weekly recap".
 ## overview.html
 
 Every project with a source directory on disk should have an `overview.html` at its root.
-Create or overwrite it during `sync` (step 14) and `log` (step 13).
+`sync` (step 14) and `log` (step 13) check whether it needs creating or updating.
 
 **When to create/update:**
-- On every `sync` or `log` call for a project
+- Create it on `sync` or `log` if the project doesn't have one yet
+- Update it only when the session made a significant change: a new feature or stage, new
+  CLI flags or configuration, a new output format, an architecture change, or a new system
+  (API, UI, scheduler, eval suite)
+- Leave it alone for bug fixes, test additions, refactors with no user-visible change and
+  config tweaks, because the page describes what the project does, not what changed today
 - Do NOT create for projects whose source directory can't be determined
 
 **Content rules:**
@@ -817,8 +826,6 @@ Create or overwrite it during `sync` (step 14) and `log` (step 13).
      volumes, restart policy, deployed where)
 - Footer: `<project-name> · <one-liner> · <a href="../index.html">← All Projects</a>`
 - Do NOT include any personal data, passwords, token values, or `.env` contents
-- If the project has no meaningful diff from the last sync, still regenerate the file
-  (the content comes from vault notes, not a diff — always reflect current known state)
 
 **How to determine the source directory:**
 Use the path from `project_sources` in `config.yaml` where the project folder was found.
