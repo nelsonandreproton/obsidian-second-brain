@@ -414,6 +414,10 @@ end of work session.
 sync to second brain"), run `log` first, then `sync` automatically in sequence — no second
 prompt needed. Report both actions in a single summary response. When running as combined trigger, skip the cross-project pattern check in `sync` (step 10) — it will be covered by `log` step 7.
 
+**One approval:** steps 4, 6, 7, 8 and 9 only prepare proposals. After step 9, show them all in
+one numbered list and ask once (`all / numbers to keep / edit N: … / skip`). Wait for the answer,
+then write only what was accepted. If there are no proposals, don't ask.
+
 **Steps:**
 1. Infer from conversation (or ask): what was done, any open items, any new patterns
 2. **Check for existing session file** (`~/.claude/session-data/YYYY-MM-DD-*-session.tmp`):
@@ -423,23 +427,23 @@ prompt needed. Report both actions in a single summary response. When running as
    work was checked: `- **Verified:** {tests run and result / app checked, what was seen /
    not verified, why}`. Write only checks that really ran in this session; if there were
    none, write "not verified", so the next session knows what it can't rely on.
-4. If new pattern emerged, offer to add to `patterns/`
+4. If a new pattern emerged, propose adding it to `patterns/`
 5. Update `system.md` last-updated date
-6. **Lessons learned** — propose candidates, then write confirmed ones (see **Lessons Learned** below)
-7. **Cross-project patterns** — after lessons are confirmed, scan all other `projects/*/<n>.md`
+6. **Lessons learned** — propose candidates (see **Lessons Learned** below)
+7. **Cross-project patterns** — for the proposed lessons, scan all other `projects/*/<n>.md`
    files for matching stack components in their `**Stack:**` line (fall back to a `stack:`
     frontmatter field if a note has one). If ≥ 2 other projects share the same stack component
-   involved in a confirmed lesson, propose: *"This lesson may apply to [ProjectX, ProjectY]
-   (same stack component). Add a cross-reference to `patterns/stack.md`? (yes/skip)"*
-   Present the proposal before writing anything. Wait for confirmation.
+   involved in a proposed lesson, propose: *"This lesson may apply to [ProjectX, ProjectY]
+   (same stack component). Add a cross-reference to `patterns/stack.md`?"* Write it only if
+   its lesson is accepted too.
 8. **Store synthesis** — review the conversation for any valuable output beyond lessons:
    architectural decisions, reusable design patterns, conceptual breakthroughs, or
    non-obvious solutions. If found, propose:
-   *"This session produced [X]. File to vault? (yes: patterns/decisions / yes: patterns/stack /
-   yes: new page in patterns/ / skip)"*
-   Wait for confirmation before writing. Keep entries actionable and specific.
+   *"This session produced [X]. File to vault in [patterns/decisions,
+   patterns/stack, or a new page in patterns/]?"*
+   Keep entries actionable and specific.
 9. **Periodic patterns synthesis** — count `[SESSION]` entries in `log.md`; every 5th entry,
-   run all three passes below. Present them together in one block — don't ask three times.
+   run all three passes below and add their proposals to the same list.
 
    **Pass A — Cross-project themes:** scan ALL `*-lessons-learned.md` files for themes
    mentioned ≥ 3 times across different projects (same library, same error type, same
@@ -456,9 +460,9 @@ prompt needed. Report both actions in a single summary response. When running as
    **Pass C — Knowledge gap proposals:** scan `knowledge/topics/` for any topic where the
    **Evolution** section has no entries added in the past 30 days, yet related work appeared
    in recent sessions. Propose: *"Topic [X] may need updating — you've worked on [related
-   area] recently. Refresh it? (yes/skip)"*
+   area] recently. Refresh it?"*
 
-   Present all proposals together:
+   In the list, group them like this:
    ```
    Periodic synthesis (every 5th session):
 
@@ -466,10 +470,7 @@ prompt needed. Report both actions in a single summary response. When running as
    me.md: You've used [tool] in 3 sessions — add to Setup? / [skill] could move from
            Areas to Develop → Strengths?
    Knowledge: [topic] page hasn't been updated in 35 days — refresh?
-
-   Apply any? (1/2/3 / all / skip)
    ```
-   Wait for confirmation before writing anything.
 10. Update `history/{ISO date}.md` — append project section (see **Daily History** below)
 11. Append `[SESSION]` entry to `logs/log.md` (see **Logging** below; create file with `# Activity Log` header if not yet present)
 12. Log to CSV
@@ -914,7 +915,8 @@ During `sync` and `log`, after writing the history entry.
 
    Keep all? Skip any? Edit any? (e.g. "keep 1,3 / skip 2 / edit 1: ...")
    ```
-4. Wait for confirmation. Do not write anything until the user responds.
+4. Wait for confirmation. Do not write anything until the user responds. In `log`, the candidates
+   go into its single approval list instead of a question of their own.
 5. If user says "skip" or "none", write nothing — do not create the file for this session.
 
 ### Writing
@@ -1088,7 +1090,7 @@ Hook stdout behaviour varies by event type — this matters for what hooks can a
 |-------|---------------|----------------------------|
 | `SessionStart` | system context (reminder) | No — Claude sees the text but won't auto-execute |
 | `UserPromptSubmit` | injected as user context | Potentially — treated as part of user's message |
-| `Stop` | ignored | No |
+| `Stop` | not shown to Claude on exit 0 | Only by blocking: exit code 2 (reason on stderr) makes Claude continue |
 
 **The primary mechanism is the `CLAUDE.md` bridge**, not hooks. The `init` command creates a
 `CLAUDE.md` in every project folder with a `Run: load context` line. Claude reads this at session
@@ -1165,15 +1167,8 @@ command fast.
 
 The hook configs live in `~/.claude/settings.json` (applies to all projects globally) or in
 `.claude/settings.json` inside a specific project (committed to the repo). A ready-to-use
-example is provided in `assets/settings.json.example` — copy and edit as needed:
-
-```bash
-# Global config (all projects)
-cp assets/settings.json.example ~/.claude/settings.json
-
-# Or project-level (one project only)
-cp assets/settings.json.example .claude/settings.json
-```
+example is provided in `assets/settings.json.example`. Merge its `hooks` block into the existing settings
+file. Don't copy the example over it, because that would delete the permissions and hooks already there.
 
 > **Note:** Hooks run shell commands. `$CLAUDE_PROJECT_DIR` is a real Claude Code variable —
 > always quote it in case the path contains spaces. Scripts referenced from hooks must be
